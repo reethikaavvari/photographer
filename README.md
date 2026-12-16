@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CaptureMoments (AWS Architecture)
 
 CaptureMoments is a photography booking platform connected for **AWS Amplify** (frontend), **AWS EC2** (Flask backend), **Amazon DynamoDB** (database), **Amazon S3** (portfolio image storage), and **Amazon SNS** (booking and registration notifications).
@@ -56,3 +57,6 @@ git push origin main
 3. Under **Environment variables**, add:
    - `API_BASE_URL` = `http://<YOUR_EC2_PUBLIC_IP>:5000` (or your HTTPS EC2 domain)
 4. Deploy! Note: if Amplify is `https://` and EC2 is plain `http://`, either put HTTPS in front of EC2 (Nginx + Certbot / ALB / CloudFront) or browsers will block mixed-content requests.
+=======
+# photographer
+>>>>>>> c896547aff8d9e32136a5c1cda8499b9d4d50aaf
