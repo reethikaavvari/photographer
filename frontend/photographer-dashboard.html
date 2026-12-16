@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photographer Dashboard | CaptureMoments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">◎</span>
+    <span>Capture<span class="pink">Moments</span></span>
+  </a>
+  <div class="header-actions">
+    <a href="profile.html" class="button button-outline small">Profile</a>
+    <a href="index.html" class="button button-outline small">← Home</a>
+  </div>
+</header>
+
+<main class="page-shell">
+  <h1>Photographer Dashboard</h1>
+  <p class="subtitle" id="dashSubtitle">Manage incoming booking requests and upload your portfolio photo to Amazon S3.</p>
+
+  <div class="booking-card" id="portfolioUploadBox" hidden>
+    <h3>Update Portfolio Cover (Amazon S3)</h3>
+    <form id="portfolioForm" enctype="multipart/form-data">
+      <div class="action-row">
+        <input type="file" name="portfolio_image" accept=".png,.jpg,.jpeg,.webp,image/*" required>
+        <button class="button button-pink small" type="submit">Upload Cover</button>
+      </div>
+    </form>
+
+    <h3 style="margin-top:24px;">Upload Multiple Gallery Photos</h3>
+    <form id="galleryForm" enctype="multipart/form-data">
+      <div class="action-row">
+        <input type="file" name="gallery_images" accept=".png,.jpg,.jpeg,.webp,image/*" multiple required>
+        <button class="button button-pink small" type="submit">Upload Gallery Photos</button>
+      </div>
+    </form>
+
+    <div id="myGallerySection" style="margin-top:20px;" hidden>
+      <p class="muted" style="margin-bottom:8px;">Your Uploaded Gallery Photos</p>
+      <div id="myGalleryGrid" class="gallery-grid"></div>
+    </div>
+  </div>
+
+  <div id="photographerBookings">
+    <p class="muted">Loading booking requests...</p>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+const listEl = document.getElementById("photographerBookings");
+const uploadBox = document.getElementById("portfolioUploadBox");
+const toast = document.getElementById("toast");
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char]));
+}
+
+async function loadPhotographerBookings() {
+  const user = AuthStore.getUser();
+  const token = AuthStore.getToken();
+
+  if (!token || !user || user.role !== "photographer") {
+    listEl.innerHTML = `
+      <div class="empty-box">
+        <h2>Photographer Login Required</h2>
+        <p>Log in with a photographer account from the home page to manage bookings.</p>
+        <a href="index.html" class="back-link">Go to Home →</a>
+      </div>
+    `;
+    return;
+  }
+
+  uploadBox.hidden = false;
+
+  try {
+    const response = await fetch(apiUrl("/api/photographer/bookings"), {
+      headers: AuthStore.headers(),
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      listEl.innerHTML = `
+        <div class="empty-box">
+          <h2>Unable to load bookings</h2>
+          <p>${escapeHTML(result.message || "Please check your account status.")}</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (!result.bookings.length) {
+      listEl.innerHTML = `
+        <div class="empty-box">
+          <h2>No booking requests yet</h2>
+          <p>New customer bookings will appear here automatically.</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = result.bookings.map((b) => `
+      <div class="booking-card">
+        <div class="booking-card-top">
+          <h3>${escapeHTML(b.service)}</h3>
+          <span class="status ${escapeHTML(b.status)}">${escapeHTML(b.status)}</span>
+        </div>
+        <div class="booking-details">
+          <div class="detail">Customer<strong>${escapeHTML(b.customer_name)}</strong></div>
+          <div class="detail">Email<strong>${escapeHTML(b.customer_email)}</strong></div>
+          <div class="detail">Date<strong>${escapeHTML(b.booking_date)}</strong></div>
+          <div class="detail">Time<strong>${escapeHTML(b.booking_time)}</strong></div>
+        </div>
+        <div class="action-row">
+          <button class="button button-pink small" onclick="updateStatus('${escapeHTML(b.booking_id)}', 'Confirmed')">Confirm</button>
+          <button class="button button-outline small" onclick="updateStatus('${escapeHTML(b.booking_id)}', 'Completed')">Mark Completed</button>
+          <button class="button button-outline small" onclick="updateStatus('${escapeHTML(b.booking_id)}', 'Cancelled')">Cancel</button>
+        </div>
+      </div>
+    `).join("");
+  } catch (error) {
+    listEl.innerHTML = `<div class="empty-box"><h2>Server error</h2><p>Unable to connect to backend.</p></div>`;
+  }
+}
+
+async function updateStatus(bookingId, status) {
+  try {
+    const response = await fetch(apiUrl(`/api/photographer/bookings/${bookingId}/status`), {
+      method: "PATCH",
+      headers: AuthStore.headers({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ status }),
+    });
+    const result = await response.json();
+    showToast(result.message || "Updated");
+    if (response.ok && result.success) {
+      loadPhotographerBookings();
+    }
+  } catch {
+    showToast("Failed to update status.");
+  }
+}
+
+document.getElementById("portfolioForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const response = await fetch(apiUrl("/api/photographer/portfolio-image"), {
+      method: "POST",
+      headers: AuthStore.headers(),
+      body: new FormData(e.target),
+    });
+    const result = await response.json();
+    showToast(result.message || "Upload finished");
+    if (response.ok) {
+      e.target.reset();
+      loadMyGallery();
+    }
+  } catch {
+    showToast("Upload failed.");
+  }
+});
+
+document.getElementById("galleryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const response = await fetch(apiUrl("/api/photographer/gallery"), {
+      method: "POST",
+      headers: AuthStore.headers(),
+      body: new FormData(e.target),
+    });
+    const result = await response.json();
+    showToast(result.message || "Gallery uploaded");
+    if (response.ok && result.photographer) {
+      e.target.reset();
+      renderGallery(result.photographer);
+    }
+  } catch {
+    showToast("Gallery upload failed.");
+  }
+});
+
+function renderGallery(photographer) {
+  const section = document.getElementById("myGallerySection");
+  const grid = document.getElementById("myGalleryGrid");
+  if (!photographer) return;
+
+  const images = [];
+  if (photographer.portfolio_image_url) {
+    images.push(photographer.portfolio_image_url);
+  }
+  (photographer.gallery_images || []).forEach((g) => {
+    if (g.url && !images.includes(g.url)) images.push(g.url);
+  });
+
+  if (!images.length) {
+    section.hidden = true;
+    return;
+  }
+
+  section.hidden = false;
+  grid.innerHTML = images
+    .map((url) => `<img class="gallery-thumb" src="${escapeHTML(resolveAssetUrl(url))}" alt="Portfolio photo">`)
+    .join("");
+}
+
+async function loadMyGallery() {
+  if (!AuthStore.getToken()) return;
+  try {
+    const response = await fetch(apiUrl("/api/me"), { headers: AuthStore.headers() });
+    const result = await response.json();
+    if (response.ok && result.success && result.user && result.user.photographer) {
+      renderGallery(result.user.photographer);
+    }
+  } catch (err) {
+    console.warn("Could not load gallery:", err);
+  }
+}
+
+loadMyGallery();
+loadPhotographerBookings();
+</script>
+
+</body>
+</html>

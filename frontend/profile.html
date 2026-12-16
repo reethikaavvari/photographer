@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | CaptureMoments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">◎</span>
+    <span>Capture<span class="pink">Moments</span></span>
+  </a>
+  <div class="header-actions">
+    <a href="my-bookings.html" class="button button-outline small" id="custDashLink" hidden>My Bookings</a>
+    <a href="photographer-dashboard.html" class="button button-outline small" id="photoDashLink" hidden>Dashboard</a>
+    <a href="index.html" class="button button-outline small">← Home</a>
+    <button class="button button-pink small" id="profileLogoutBtn" type="button">Logout</button>
+  </div>
+</header>
+
+<main class="page-shell">
+  <div id="profileContainer">
+    <div class="register-box" style="max-width:720px;">
+      <p class="eyebrow">ACCOUNT SETTINGS</p>
+      <h1>My <span class="pink">Profile</span></h1>
+      <p class="subtitle" id="profileSubtitle">Manage your username, address, and account password.</p>
+
+      <form id="profileForm">
+        <div class="form-row">
+          <div>
+            <label for="profName">Full Name *</label>
+            <input id="profName" type="text" name="name" required>
+          </div>
+          <div>
+            <label for="profUsername">Username</label>
+            <input id="profUsername" type="text" name="username" placeholder="e.g. rakesh_clicks">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="profEmail">Email Address</label>
+            <input id="profEmail" type="email" disabled>
+          </div>
+          <div>
+            <label for="profPhone">Phone Number</label>
+            <input id="profPhone" type="text" name="phone" placeholder="e.g. +91 98765 43210">
+          </div>
+        </div>
+
+        <label for="profAddress">Address</label>
+        <textarea id="profAddress" name="address" rows="3" placeholder="Enter your city, street, or studio address"></textarea>
+
+        <button class="button button-pink submit-button" type="submit">Save Profile Changes</button>
+      </form>
+
+      <hr style="border:0;border-top:1px solid #393137;margin:32px 0;">
+
+      <p class="eyebrow">SECURITY</p>
+      <h2 style="font-family:'Playfair Display',serif;margin:6px 0 14px;">Change Password</h2>
+
+      <form id="passwordForm">
+        <label for="currPassword">Current Password *</label>
+        <input id="currPassword" type="password" name="current_password" required>
+
+        <div class="form-row">
+          <div>
+            <label for="newPassword">New Password *</label>
+            <input id="newPassword" type="password" name="new_password" minlength="8" required>
+          </div>
+          <div>
+            <label for="confPassword">Confirm New Password *</label>
+            <input id="confPassword" type="password" name="confirm_password" minlength="8" required>
+          </div>
+        </div>
+
+        <button class="button button-outline submit-button" type="submit">Update Password</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+const toast = document.getElementById("toast");
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+document.getElementById("profileLogoutBtn").addEventListener("click", () => {
+  AuthStore.clear();
+  window.location.href = "index.html";
+});
+
+async function loadProfile() {
+  const token = AuthStore.getToken();
+  const cachedUser = AuthStore.getUser();
+  if (!token || !cachedUser) {
+    document.getElementById("profileContainer").innerHTML = `
+      <div class="empty-box">
+        <h2>Please log in</h2>
+        <p>Log in from the home page to view and edit your profile.</p>
+        <a href="index.html" class="back-link">Go to Home →</a>
+      </div>
+    `;
+    return;
+  }
+
+  try {
+    const response = await fetch(apiUrl("/api/me"), { headers: AuthStore.headers() });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      AuthStore.clear();
+      window.location.href = "index.html";
+      return;
+    }
+
+    const user = result.user;
+    AuthStore.save(token, Object.assign({}, cachedUser, user));
+
+    document.getElementById("profileSubtitle").textContent =
+      `Signed in as ${user.role.toUpperCase()} (${user.email})`;
+    document.getElementById("profName").value = user.name || "";
+    document.getElementById("profUsername").value = user.username || "";
+    document.getElementById("profEmail").value = user.email || "";
+    document.getElementById("profPhone").value = user.phone || "";
+    document.getElementById("profAddress").value = user.address || "";
+
+    document.getElementById("custDashLink").hidden = user.role !== "customer";
+    document.getElementById("photoDashLink").hidden = user.role !== "photographer";
+  } catch (err) {
+    showToast("Unable to load profile.");
+  }
+}
+
+document.getElementById("profileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    const response = await fetch(apiUrl("/api/profile"), {
+      method: "PATCH",
+      headers: AuthStore.headers({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        name: form.elements.name.value.trim(),
+        username: form.elements.username.value.trim(),
+        phone: form.elements.phone.value.trim(),
+        address: form.elements.address.value.trim(),
+      }),
+    });
+    const result = await response.json();
+    showToast(result.message || "Profile updated");
+    if (response.ok && result.success && result.user) {
+      const merged = Object.assign({}, AuthStore.getUser() || {}, result.user);
+      AuthStore.save(AuthStore.getToken(), merged);
+    }
+  } catch {
+    showToast("Failed to update profile.");
+  }
+});
+
+document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const newPass = form.elements.new_password.value;
+  const confPass = form.elements.confirm_password.value;
+  if (newPass !== confPass) {
+    showToast("New passwords do not match.");
+    return;
+  }
+
+  try {
+    const response = await fetch(apiUrl("/api/change-password"), {
+      method: "POST",
+      headers: AuthStore.headers({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        current_password: form.elements.current_password.value,
+        new_password: newPass,
+        confirm_password: confPass,
+      }),
+    });
+    const result = await response.json();
+    showToast(result.message || "Password updated");
+    if (response.ok && result.success) {
+      form.reset();
+    }
+  } catch {
+    showToast("Failed to change password.");
+  }
+});
+
+loadProfile();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join as Photographer | CaptureMoments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">◎</span>
+    <span>Capture<span class="pink">Moments</span></span>
+  </a>
+  <div class="header-actions">
+    <a href="index.html" class="button button-outline small">← Back to Home</a>
+  </div>
+</header>
+
+<main class="page-shell">
+  <div class="register-box">
+    <p class="eyebrow">CREATOR ONBOARDING</p>
+    <h1>Join <span class="pink">CaptureMoments</span></h1>
+    <p class="subtitle">Register as an individual photographer or photography studio. Portfolio photos are stored via Amazon S3.</p>
+
+    <form id="photographerForm" enctype="multipart/form-data">
+      <label for="pName">Full Name *</label>
+      <input id="pName" type="text" name="name" required>
+
+      <label for="pEmail">Email Address *</label>
+      <input id="pEmail" type="email" name="email" required>
+
+      <div class="form-row">
+        <div>
+          <label for="pPassword">Password *</label>
+          <input id="pPassword" type="password" name="password" minlength="8" required>
+        </div>
+        <div>
+          <label for="pConfirm">Confirm Password *</label>
+          <input id="pConfirm" type="password" name="confirm_password" minlength="8" required>
+        </div>
+      </div>
+
+      <label for="accountType">Account Type *</label>
+      <select name="account_type" id="accountType" required>
+        <option value="">Choose account type</option>
+        <option value="individual">Individual Photographer</option>
+        <option value="studio">Photography Studio</option>
+      </select>
+
+      <div id="studioField" hidden>
+        <label for="studioName">Studio Name *</label>
+        <input type="text" name="studio_name" id="studioName">
+      </div>
+
+      <label for="specialization">Photography Specialization *</label>
+      <select id="specialization" name="specialization" required>
+        <option value="">Choose specialization</option>
+        <option>Wedding Photography</option>
+        <option>Portrait Photography</option>
+        <option>Event Photography</option>
+        <option>Birthday Photography</option>
+        <option>Nature &amp; Travel</option>
+        <option>Fashion Photography</option>
+        <option>Product Photography</option>
+      </select>
+
+      <label for="experience">Years of Experience</label>
+      <input id="experience" type="text" name="experience" placeholder="Example: 3 years">
+
+      <label for="bio">About You / Your Studio</label>
+      <textarea id="bio" name="bio" rows="4" placeholder="Tell customers about your photography work"></textarea>
+
+      <label for="portfolioUrl">Portfolio Link</label>
+      <input id="portfolioUrl" type="url" name="portfolio_url" placeholder="https://example.com">
+
+      <label for="portfolioImage">Upload Portfolio Cover Photo (PNG / JPG / WEBP — Amazon S3)</label>
+      <input id="portfolioImage" type="file" name="portfolio_image" accept=".png,.jpg,.jpeg,.webp,image/*">
+
+      <label for="galleryImages">Upload Multiple Gallery Photos (Select multiple files)</label>
+      <input id="galleryImages" type="file" name="gallery_images" accept=".png,.jpg,.jpeg,.webp,image/*" multiple>
+      <div id="galleryPreview" class="gallery-grid" hidden></div>
+
+      <button class="button button-pink submit-button" type="submit">Submit Registration</button>
+    </form>
+
+    <p class="form-note" id="statusMessage"></p>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+const form = document.getElementById("photographerForm");
+const accountType = document.getElementById("accountType");
+const studioField = document.getElementById("studioField");
+const studioName = document.getElementById("studioName");
+const statusMessage = document.getElementById("statusMessage");
+const toast = document.getElementById("toast");
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+const galleryInput = document.getElementById("galleryImages");
+const galleryPreview = document.getElementById("galleryPreview");
+
+galleryInput.addEventListener("change", () => {
+  galleryPreview.innerHTML = "";
+  const files = Array.from(galleryInput.files || []);
+  if (!files.length) {
+    galleryPreview.hidden = true;
+    return;
+  }
+  galleryPreview.hidden = false;
+  files.forEach((file) => {
+    const img = document.createElement("img");
+    img.className = "gallery-thumb";
+    img.alt = file.name;
+    img.src = URL.createObjectURL(file);
+    galleryPreview.appendChild(img);
+  });
+});
+
+accountType.addEventListener("change", () => {
+  const isStudio = accountType.value === "studio";
+  studioField.hidden = !isStudio;
+  studioName.required = isStudio;
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const password = form.elements.password.value;
+  const confirm = form.elements.confirm_password.value;
+
+  if (password !== confirm) {
+    statusMessage.textContent = "Passwords do not match.";
+    showToast("Passwords do not match.");
+    return;
+  }
+
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+
+  try {
+    const response = await fetch(apiUrl("/api/photographer/register"), {
+      method: "POST",
+      body: new FormData(form),
+    });
+
+    const result = await response.json();
+    statusMessage.textContent = result.message;
+    showToast(result.message);
+
+    if (response.ok && result.success) {
+      form.reset();
+      studioField.hidden = true;
+      galleryPreview.innerHTML = "";
+      galleryPreview.hidden = true;
+    }
+  } catch (error) {
+    statusMessage.textContent = "Server connection failed.";
+    showToast("Server connection failed.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Registration";
+  }
+});
+</script>
+
+</body>
+</html>

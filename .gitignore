@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Local environment and demo data (never commit secrets or local mock storage)
+backend/.env
+.env
+backend/local_data/
+*.db
+*.sqlite
+*.sqlite3
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.code-workspace
+*.zip

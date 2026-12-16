@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CaptureMoments — book talented photographers for life's special moments.">
+  <title>CaptureMoments | Capture. Book. Cherish.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#home" aria-label="CaptureMoments home">
+    <span class="brand-icon">◎</span>
+    <span>Capture<span class="pink">Moments</span></span>
+  </a>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+  <nav class="nav" id="mainNav">
+    <a class="active" href="#home">Home</a>
+    <a href="#photographers">Photographers</a>
+    <a href="#about">About</a>
+    <a href="#booking">Bookings</a>
+    <a href="photographer-register.html">Join as Photographer</a>
+  </nav>
+
+  <div class="header-actions" id="headerActions">
+    <button class="icon-button" id="searchButton" aria-label="Search photographers">⌕</button>
+    <button class="button button-outline small" id="loginBtn" data-modal="loginModal">Login</button>
+    <button class="button button-pink small" id="signupBtn" data-modal="signupModal">Sign Up</button>
+    <a href="profile.html" class="user-badge" id="userBadge" hidden></a>
+    <a href="profile.html" class="button button-outline small" id="profileBtn" hidden>Profile</a>
+    <a href="my-bookings.html" class="button button-outline small" id="myBookingsBtn" hidden>My Bookings</a>
+    <a href="photographer-dashboard.html" class="button button-outline small" id="photographerDashBtn" hidden>Dashboard</a>
+    <button class="button button-pink small" id="logoutBtn" hidden>Logout</button>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero" id="home">
+    <div class="hero-shade"></div>
+
+    <div class="hero-content">
+      <p class="eyebrow"><span class="sparkle">✦</span> CAPTURE&nbsp; • &nbsp;BOOK&nbsp; • &nbsp;CHERISH</p>
+
+      <h1>Turn Your Moments<br>Into <em>Timeless</em> Memories</h1>
+
+      <p class="hero-copy">
+        Professional photography services for every occasion —<br class="desktop-only">
+        weddings, events, portraits and more.
+      </p>
+
+      <div class="hero-buttons">
+        <a class="button button-pink" href="#booking">Book Your Session <span>→</span></a>
+        <a class="button button-outline" href="#photographers">Explore Photographers</a>
+      </div>
+    </div>
+
+    <div class="hero-note"><span>01</span> YOUR STORY, BEAUTIFULLY CAPTURED</div>
+  </section>
+
+  <section class="section photographers-section" id="photographers">
+    <div class="section-heading">
+      <span class="camera-mark">◎</span>
+      <p class="eyebrow">MEET THE CREATORS</p>
+      <h2>Our <span class="pink">Featured</span> Photographers</h2>
+      <p class="muted">Talented photographers. Stunning portfolios.</p>
+    </div>
+
+    <div class="photographer-grid" id="photographerGrid">
+      <article class="photographer-card" data-name="Ananya Sharma" data-specialty="Portrait Photography">
+        <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=900&q=85" alt="Photographer taking a portrait photograph">
+        <div class="card-gradient"></div>
+        <div class="photographer-info">
+          <h3>Ananya Sharma <span class="verified">✓</span></h3>
+          <p>Portrait &amp; Lifestyle</p>
+          <div class="rating">★ <span>4.9</span> <small>(1.2k+ reviews)</small></div>
+        </div>
+        <button class="round-arrow" type="button" aria-label="Book Ananya Sharma">→</button>
+      </article>
+
+      <article class="photographer-card" data-name="Vikram Reddy" data-specialty="Wedding Photography">
+        <img src="https://images.unsplash.com/photo-1520390138845-fd2d229dd553?auto=format&fit=crop&w=900&q=85" alt="Photographer with camera">
+        <div class="card-gradient"></div>
+        <div class="photographer-info">
+          <h3>Vikram Reddy <span class="verified">✓</span></h3>
+          <p>Wedding Photography</p>
+          <div class="rating">★ <span>4.8</span> <small>(980+ reviews)</small></div>
+        </div>
+        <button class="round-arrow" type="button" aria-label="Book Vikram Reddy">→</button>
+      </article>
+
+      <article class="photographer-card" data-name="Sneha Kapoor" data-specialty="Nature & Travel">
+        <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=85" alt="Photographer capturing a sunset">
+        <div class="card-gradient"></div>
+        <div class="photographer-info">
+          <h3>Sneha Kapoor <span class="verified">✓</span></h3>
+          <p>Nature &amp; Travel</p>
+          <div class="rating">★ <span>4.9</span> <small>(870+ reviews)</small></div>
+        </div>
+        <button class="round-arrow" type="button" aria-label="Book Sneha Kapoor">→</button>
+      </article>
+
+      <article class="photographer-card" data-name="Arjun Mehta" data-specialty="Event Photography">
+        <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=85" alt="Camera used for event photography">
+        <div class="card-gradient"></div>
+        <div class="photographer-info">
+          <h3>Arjun Mehta <span class="verified">✓</span></h3>
+          <p>Event Photography</p>
+          <div class="rating">★ <span>4.8</span> <small>(750+ reviews)</small></div>
+        </div>
+        <button class="round-arrow" type="button" aria-label="Book Arjun Mehta">→</button>
+      </article>
+    </div>
+
+    <p class="search-empty" id="searchEmpty" hidden>No photographers match your search.</p>
+  </section>
+
+  <section class="benefits" id="about">
+    <div class="benefit"><span class="benefit-icon">◎</span><p>Professional<br>Photographers</p></div>
+    <div class="benefit"><span class="benefit-icon">♢</span><p>Secure &amp; Easy<br>Booking</p></div>
+    <div class="benefit"><span class="benefit-icon">ϟ</span><p>Instant<br>Notifications</p></div>
+    <div class="benefit"><span class="benefit-icon">♧</span><p>Friendly<br>Support</p></div>
+  </section>
+
+  <section class="booking-showcase" id="booking">
+    <div class="occasion-copy">
+      <p class="eyebrow">SPECIAL MOMENTS <span class="pink">—</span></p>
+      <h2>For Every<br><em class="pink">Occasion</em></h2>
+      <p>Weddings&nbsp; • &nbsp;Birthdays&nbsp; • &nbsp;Events<br>Portraits&nbsp; • &nbsp;Nature&nbsp; • &nbsp;And More...</p>
+      <a class="button button-pink" href="#photographers">Explore Photographers <span>→</span></a>
+    </div>
+
+    <form class="booking-form" id="bookingForm">
+      <div class="form-heading">
+        <span class="form-icon">▦</span>
+        <div>
+          <h2>Book a Session</h2>
+          <p>Fill in the details and let's handle the rest!</p>
+        </div>
+      </div>
+
+      <label for="service">Select Service</label>
+      <select id="service" name="service" required>
+        <option value="">Choose a photography service</option>
+        <option>Wedding Photography</option>
+        <option>Birthday Photography</option>
+        <option>Event Photography</option>
+        <option>Portrait Photography</option>
+        <option>Nature &amp; Travel</option>
+      </select>
+
+      <label for="photographerSelect">Preferred Photographer (Optional)</label>
+      <select id="photographerSelect" name="photographer_id">
+        <option value="">Any available photographer</option>
+      </select>
+
+      <div class="form-row">
+        <div>
+          <label for="bookingDate">Choose Date</label>
+          <input type="date" id="bookingDate" name="date" required>
+        </div>
+
+        <div>
+          <label for="bookingTime">Select Time</label>
+          <select id="bookingTime" name="time" required>
+            <option value="">Choose time</option>
+            <option>09:00 AM</option>
+            <option>12:00 PM</option>
+            <option>03:00 PM</option>
+            <option>06:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="customerName">Your Name</label>
+      <input id="customerName" name="name" type="text" placeholder="Enter your name" required>
+
+      <label for="customerEmail">Email Address</label>
+      <input id="customerEmail" name="email" type="email" placeholder="Enter your email" required>
+
+      <button class="button button-pink submit-button" type="submit">
+        Continue to Booking <span>→</span>
+      </button>
+
+      <p class="form-note">Bookings are stored in DynamoDB and trigger instant SNS notifications.</p>
+    </form>
+  </section>
+
+</main>
+
+<footer class="footer" id="contact">
+  <a class="brand" href="#home">
+    <span class="brand-icon">◎</span>
+    <span>Capture<span class="pink">Moments</span></span>
+  </a>
+
+  <p class="footer-tagline">Because every picture tells a story. <span class="pink">♡</span></p>
+
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#photographers">Photographers</a>
+    <a href="#about">About</a>
+    <a href="#booking">Bookings</a>
+    <a href="photographer-register.html">Join as Photographer</a>
+  </div>
+
+  <div class="socials">
+    <a href="#" aria-label="Instagram">◎</a>
+    <a href="#" aria-label="Facebook">f</a>
+    <a href="#" aria-label="YouTube">▶</a>
+  </div>
+</footer>
+
+<!-- LOGIN POPUP -->
+<div class="modal" id="loginModal" aria-hidden="true">
+  <div class="modal-panel">
+    <button class="modal-close" aria-label="Close">×</button>
+    <p class="eyebrow">WELCOME BACK</p>
+    <h2>Login</h2>
+    <form class="auth-form" id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" name="email" placeholder="Your email" required>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" name="password" placeholder="Your password" required>
+      <button class="button button-pink submit-button" type="submit">Login</button>
+    </form>
+    <p class="form-note">Welcome back to CaptureMoments.</p>
+  </div>
+</div>
+
+<!-- SIGN UP POPUP -->
+<div class="modal" id="signupModal" aria-hidden="true">
+  <div class="modal-panel">
+    <button class="modal-close" aria-label="Close">×</button>
+    <p class="eyebrow">JOIN CAPTUREMOMENTS</p>
+    <h2>Create Account</h2>
+    <form class="auth-form" id="signupForm">
+      <label for="signupName">Your Name</label>
+      <input id="signupName" type="text" name="name" placeholder="Your name" required>
+      <label for="signupEmail">Email</label>
+      <input id="signupEmail" type="email" name="email" placeholder="Your email" required>
+      <label for="signupPassword">Password</label>
+      <input id="signupPassword" type="password" name="password" placeholder="Create a password" minlength="8" required>
+      <label for="signupConfirm">Confirm Password</label>
+      <input id="signupConfirm" type="password" name="confirm_password" placeholder="Confirm password" minlength="8" required>
+      <button class="button button-pink submit-button" type="submit">Sign Up</button>
+    </form>
+    <p class="form-note">Create your customer account. Photographers can register <a href="photographer-register.html" class="pink">here</a>.</p>
+  </div>
+</div>
+
+<!-- PHOTOGRAPHER GALLERY MODAL -->
+<div class="modal" id="portfolioModal" aria-hidden="true">
+  <div class="modal-panel wide">
+    <button class="modal-close" aria-label="Close">×</button>
+    <p class="eyebrow" id="portfolioSpecialty">PHOTOGRAPHER PORTFOLIO</p>
+    <h2 id="portfolioTitle">Photographer</h2>
+    <p class="muted" id="portfolioMeta"></p>
+    <p id="portfolioBio" style="line-height:1.6;margin:10px 0 16px;"></p>
+    <div id="portfolioGalleryGrid" class="gallery-grid"></div>
+    <div class="action-row">
+      <button class="button button-pink" id="portfolioBookBtn" type="button">Book This Photographer →</button>
+      <a class="button button-outline" id="portfolioExternalLink" href="#" target="_blank" rel="noopener" hidden>External Portfolio ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

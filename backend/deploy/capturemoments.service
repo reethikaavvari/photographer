@@ -1,0 +1,13 @@
+[Unit]
+Description=CaptureMoments Flask Gunicorn Backend
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/alpha/backend
+EnvironmentFile=/home/ubuntu/alpha/backend/.env
+ExecStart=/home/ubuntu/alpha/backend/venv/bin/gunicorn --workers 3 --bind 0.0.0.0:5000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

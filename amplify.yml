@@ -1,0 +1,15 @@
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        build:
+          commands:
+            - |
+              if [ -n "$API_BASE_URL" ]; then
+                sed -i "s|__API_BASE_URL__|${API_BASE_URL}|g" config.js
+              fi
+      artifacts:
+        baseDirectory: /
+        files:
+          - '**/*'

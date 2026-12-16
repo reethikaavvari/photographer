@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings | CaptureMoments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">◎</span>
+    <span>Capture<span class="pink">Moments</span></span>
+  </a>
+  <div class="header-actions">
+    <a href="index.html#booking" class="button button-pink small">New Booking</a>
+    <a href="profile.html" class="button button-outline small">Profile</a>
+    <a href="index.html" class="button button-outline small">← Home</a>
+  </div>
+</header>
+
+<main class="page-shell">
+  <h1>My Bookings</h1>
+  <p class="subtitle" id="welcomeLine">Track your CaptureMoments photography sessions.</p>
+
+  <div id="bookingList">
+    <p class="muted">Loading your bookings...</p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+const bookingList = document.getElementById("bookingList");
+const welcomeLine = document.getElementById("welcomeLine");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char]));
+}
+
+async function loadBookings() {
+  const user = AuthStore.getUser();
+  const token = AuthStore.getToken();
+
+  if (!token || !user) {
+    bookingList.innerHTML = `
+      <div class="empty-box">
+        <h2>Please log in</h2>
+        <p>Log in from the home page with your customer account to view your bookings.</p>
+        <a href="index.html" class="back-link">Go to Home &amp; Login →</a>
+      </div>
+    `;
+    return;
+  }
+
+  welcomeLine.textContent = `Welcome, ${user.name}. Here are your photography bookings stored in DynamoDB.`;
+
+  try {
+    const response = await fetch(apiUrl("/api/my-bookings"), {
+      headers: AuthStore.headers(),
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      bookingList.innerHTML = `
+        <div class="empty-box">
+          <h2>Session Expired or Unauthorized</h2>
+          <p>${escapeHTML(result.message || "Please log in again.")}</p>
+          <a href="index.html" class="back-link">Back to Home →</a>
+        </div>
+      `;
+      return;
+    }
+
+    if (!result.bookings.length) {
+      bookingList.innerHTML = `
+        <div class="empty-box">
+          <h2>No bookings yet!</h2>
+          <p>Your photography journey starts here.</p>
+          <a href="index.html#booking" class="back-link">Book Your First Session →</a>
+        </div>
+      `;
+      return;
+    }
+
+    bookingList.innerHTML = result.bookings.map((b) => `
+      <div class="booking-card">
+        <div class="booking-card-top">
+          <h3>${escapeHTML(b.service)}</h3>
+          <span class="status ${escapeHTML(b.status)}">${escapeHTML(b.status)}</span>
+        </div>
+        <div class="booking-details">
+          <div class="detail">Booking ID<strong>${escapeHTML(b.booking_id.slice(0, 8))}...</strong></div>
+          <div class="detail">Date<strong>${escapeHTML(b.booking_date)}</strong></div>
+          <div class="detail">Time<strong>${escapeHTML(b.booking_time)}</strong></div>
+          <div class="detail">Photographer<strong>${escapeHTML(b.photographer_name || "Assigned soon")}</strong></div>
+          <div class="detail">Customer<strong>${escapeHTML(b.customer_name)}</strong></div>
+        </div>
+      </div>
+    `).join("");
+  } catch (error) {
+    bookingList.innerHTML = `
+      <div class="empty-box">
+        <h2>Connection Error</h2>
+        <p>Could not connect to the backend server.</p>
+      </div>
+    `;
+  }
+}
+
+loadBookings();
+</script>
+
+</body>
+</html>
